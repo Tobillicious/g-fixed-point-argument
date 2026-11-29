@@ -27,7 +27,7 @@ jobs:
           set -euo pipefail
           git rev-parse HEAD
           lean --version
-          for file in MP-Endpoint-Bridge.lean MP-Capability-Selector.lean MP-Subject-Observation.lean; do
+          for file in MP-Endpoint-Bridge.lean MP-Capability-Selector.lean MP-Subject-Observation.lean MP-FixedPointG.lean; do
             echo "::group::$file"
             lean -DwarningAsError=true "$file"
             echo "::endgroup::"
