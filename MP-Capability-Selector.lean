@@ -57,4 +57,40 @@ theorem dominance_does_not_force_duty :
 #print axioms capability_selector_fixed
 #print axioms dominance_does_not_force_duty
 
+
+/-- Abstract causal-cut join, using the same transitive reachability
+relation for both endpoints. Inspired by UPT PR #777 causal_cut_dominance.
+The entry path, closed region and exterior witness are explicit. -/
+theorem causal_cut_strict_inclusion {S : Type}
+    (R : S → S → Prop) (inside : S → Prop) (g e : S)
+    (trans : ∀ a b c, R a b → R b c → R a c)
+    (entry : R g e) (he : inside e)
+    (closed : ∀ a b, inside a → R a b → inside b)
+    (outside : ∃ w, R g w ∧ ¬ inside w) :
+    StrictInclusion (R g) (R e) := by
+  refine ⟨fun c h => trans g e c entry h, ?_⟩
+  obtain ⟨w, hw, hn⟩ := outside
+  exact ⟨w, hw, fun h => hn (closed e w he h)⟩
+
+theorem causal_cut_selector_fixed {S : Type}
+    (R : S → S → Prop) (inside : S → Prop) (g e : S)
+    (trans : ∀ a b c, R a b → R b c → R a c)
+    (entry : R g e) (he : inside e)
+    (closed : ∀ a b, inside a → R a b → inside b)
+    (outside : ∃ w, R g w ∧ ¬ inside w)
+    (feasible : Route → Prop) (F : Route → Route)
+    (gFeasible : feasible .guardian)
+    (undominated : ∀ r q, feasible q →
+      ¬ StrictInclusion (Capabilities (R g) (R e) q)
+        (Capabilities (R g) (R e) (F r))) :
+    (∀ r, F r = .guardian) ∧
+    (F .guardian = .guardian) ∧
+    (∀ r, F r = r → r = .guardian) :=
+  capability_selector_fixed (R g) (R e) feasible F
+    (causal_cut_strict_inclusion R inside g e trans entry he closed outside)
+    gFeasible undominated
+
+#print axioms causal_cut_strict_inclusion
+#print axioms causal_cut_selector_fixed
+
 end MPCapabilitySelector
