@@ -93,4 +93,71 @@ theorem causal_cut_selector_fixed {S : Type}
 #print axioms causal_cut_strict_inclusion
 #print axioms causal_cut_selector_fixed
 
+
+/-! Finite non-vacuity witness: a reversible-choice state can reach
+itself or a committed state, while the committed state can only
+reach itself. This is an abstract option-retention example, not a
+claim about black holes, cosmology, or actual subjects. -/
+
+def exampleReach (a b : Bool) : Prop := a = false ∨ b = true
+
+theorem example_trans (a b c : Bool)
+    (hab : exampleReach a b) (hbc : exampleReach b c) :
+    exampleReach a c := by
+  rcases hab with ha | hb
+  · exact Or.inl ha
+  · rcases hbc with hb' | hc
+    · cases hb.symm.trans hb'
+    · exact Or.inr hc
+
+theorem example_dominance :
+    StrictInclusion (exampleReach false) (exampleReach true) := by
+  apply causal_cut_strict_inclusion exampleReach (fun s => s = true)
+    false true example_trans
+  · exact Or.inl rfl
+  · rfl
+  · intro a b ha hab
+    rcases hab with hn | ht
+    · cases ha.symm.trans hn
+    · exact ht
+  · exact ⟨false, Or.inl rfl, by intro h; cases h⟩
+
+/-- Count the two available destinations in this finite example. -/
+def exampleScore : Route → Nat
+  | .guardian => 2
+  | .alternative => 1
+
+def exampleSelector (_ : Route) : Route :=
+  if exampleScore .guardian ≥ exampleScore .alternative
+  then .guardian else .alternative
+
+theorem example_selector_undominated :
+    ∀ r q : Route, True →
+      ¬ StrictInclusion
+        (Capabilities (exampleReach false) (exampleReach true) q)
+        (Capabilities (exampleReach false) (exampleReach true)
+          (exampleSelector r)) := by
+  intro r q _
+  change ¬ StrictInclusion
+    (Capabilities (exampleReach false) (exampleReach true) q)
+    (exampleReach false)
+  cases q with
+  | guardian =>
+    intro h
+    obtain ⟨w, hw, hn⟩ := h.2
+    exact hn hw
+  | alternative => exact dominance_not_reverse example_dominance
+
+theorem example_unique_fixed_point :
+    (∀ r, exampleSelector r = .guardian) ∧
+    (exampleSelector .guardian = .guardian) ∧
+    (∀ r, exampleSelector r = r → r = .guardian) :=
+  capability_selector_fixed (exampleReach false) (exampleReach true)
+    (fun _ => True) exampleSelector example_dominance True.intro
+    example_selector_undominated
+
+#print axioms example_dominance
+#print axioms example_selector_undominated
+#print axioms example_unique_fixed_point
+
 end MPCapabilitySelector
