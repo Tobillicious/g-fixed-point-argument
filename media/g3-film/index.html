@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>G versus E — research film animations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1019;color:#edf5fa;font:16px system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:20px}h1{font-size:20px;margin:0 0 12px}canvas{display:block;width:100%;height:auto;background:#0d1724;border:1px solid #2a3947;aspect-ratio:16/9}nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}button{background:#1e3344;color:white;border:1px solid #526779;border-radius:6px;padding:10px 14px;cursor:pointer}button[aria-pressed=true]{background:#16664f}button:disabled{opacity:.45}input{flex:1;min-width:120px}p{color:#b6c6d4;line-height:1.5}canvas:fullscreen{width:100vw;height:100vh;object-fit:contain}button:focus-visible,input:focus-visible{outline:3px solid #7be8b5}
+</style></head><body><main><h1>G3 research film · animation studio</h1>
+<canvas id="screen" width="1920" height="1080" role="img" aria-label="Animated conceptual G versus E comparison and conditional fixed-point mathematics"></canvas>
+<nav aria-label="Playback controls"><button id="g" aria-pressed="true">1 · G versus E</button><button id="m" aria-pressed="false">2 · Mathematics</button><button id="play">Play</button><button id="restart">Restart</button><button id="full">Fullscreen</button><button id="export">Export WebM</button><input id="seek" type="range" min="0" max="30" step=".05" value="0" aria-label="Timeline position"><output id="clock">0.0 / 30 s</output></nav>
+<p id="status" role="status">Choose a scene, then play, scrub, or export a silent 1080p clip. The animations illustrate a conditional model; they are not empirical evidence or a kernel replay.</p>
+</main><script>
+'use strict';
+const c=document.querySelector('#screen'), x=c.getContext('2d'), $=id=>document.getElementById(id);
+const W=1920,H=1080,green='#79efb6',red='#ff8c83',white='#f1f6fa',muted='#a9bdcd',dim='#405669',gold='#f7d18b';
+let mode='g', t=0, playing=false,last=0,rec=null,recording=false;
+const duration={g:30,m:42};
+const clamp=v=>Math.max(0,Math.min(1,v));
+function label(s,a,b,size=44,color=white,align='left',weight=500){x.font=weight+' '+size+'px system-ui, sans-serif';x.textAlign=align;x.textBaseline='middle';x.fillStyle=color;x.fillText(s,a,b);}
+function line(a,b,d,e,color=dim,width=4){x.strokeStyle=color;x.lineWidth=width;x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke();}
+function dot(a,b,r,color){x.fillStyle=color;x.beginPath();x.arc(a,b,r,0,Math.PI*2);x.fill();}
+function box(a,b,w,h,stroke='#314b60',fill='#142333'){x.fillStyle=fill;x.strokeStyle=stroke;x.lineWidth=2;x.beginPath();x.roundRect(a,b,w,h,22);x.fill();x.stroke();}
+function fade(start){return clamp((t-start)/.65);}
+function show(start,fn){x.save();x.globalAlpha=fade(start);fn();x.restore();}
+function base(kicker,title,sub){let bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#0c1726');bg.addColorStop(1,'#071019');x.fillStyle=bg;x.fillRect(0,0,W,H);
+for(let a=60;a<W;a+=80)for(let b=60;b<H;b+=80)dot(a,b,1.1,'#213246');
+label('UNIVERSAL PROTECTION THEORY  /  RESEARCH EXPLAINER',85,66,26,muted,'left',700);label(kicker,W-85,66,26,green,'right',700);
+label(title,85,154,68,white,'left',750);label(sub,88,229,34,muted);
+line(85,963,W-85,963,'#344657',2);
+label('CONDITIONAL MODEL  •  NOT A PHYSICAL OR RUNTIME PROOF',85,1004,25,muted,'left',650);
+label((mode==='g'?'01':'02')+'  /  02',W-85,1004,26,muted,'right',700);
+x.fillStyle=green;x.fillRect(85,1042,(W-170)*t/duration[mode],5);}
+function tree(cx,guardian){
+const col=guardian?green:red;const root=[cx,406], mids=[[-220,570],[0,570],[220,570]].map(p=>[cx+p[0],p[1]]);
+const ends=[-285,-155,-65,65,155,285].map(a=>[cx+a,740]);
+show(1,()=>{dot(...root,20,col);label('NOW',cx,355,29,muted,'center',650)});
+show(4,()=>{for(const p of mids)line(...root,...p,dim,6);mids.forEach(p=>dot(...p,12,dim));for(let i=0;i<6;i++){line(...mids[Math.floor(i/2)],...ends[i],dim,5);dot(...ends[i],12,dim);}});
+show(9,()=>{if(guardian){for(const p of mids){line(...root,...p,green,6);dot(...p,15,green)}for(let i=0;i<6;i++){line(...mids[Math.floor(i/2)],...ends[i],green,5);dot(...ends[i],16,green);}}else{line(...root,...mids[1],red,7);dot(...mids[1],25,red);line(cx-11,559,cx+11,581,'#102030',5);line(cx+11,559,cx-11,581,'#102030',5);}});
+show(15,()=>label(guardian?'6 example future options':'0 future options',cx,840,36,col,'center',700));
+}
+function ge(){base('01  /  G VS E','Two possible futures','Suppose an agent can choose between preservation and irreversible termination.');
+box(85,290,845,610);box(990,290,845,610);
+label('E  /  ENDER',507,325,38,red,'center',750);label('G  /  GUARDIAN',1412,325,38,green,'center',750);
+tree(507,false);tree(1412,true);
+show(22,()=>{box(290,875,1340,65,'#59746f','#122b2a');label('In this example: every E-attainable future is also G-attainable.',960,908,34,white,'center',600);});}
+function math(){base('02  /  MATHEMATICS','From options to a fixed point','A simplified two-candidate decision model, using three applications of modus ponens.');
+const rows=[
+[1,'P','R(E) ⊊ R(G)','Strict inclusion of reachable-objective sets is assumed.',gold],
+[6,'P → Q','Strictly dominated E is rejected','Assume the selector excludes strictly dominated candidates.',muted],
+[11,'Q','E is rejected','Modus ponens 1',green],
+[16,'Q → R','G is selected','Assume G is feasible and G, E exhaust the candidates.',muted],
+[21,'R','G is selected','Modus ponens 2',green],
+[26,'R → S','F(E) = G   and   F(G) = G','Assume the same decision applies from both input states.',muted],
+[31,'S','G is the unique fixed point of F','Modus ponens 3; E is not fixed and there are no other states.',green]];
+for(let i=0;i<rows.length;i++){const [start,s,formula,detail,color]=rows[i];show(start,()=>{const y=287+i*91;box(85,y,1750,82,color===green?'#366e59':'#314b60',color===green?'#13332d':'#132231');label(s,112,y+41,35,color,'left',750);label(formula,360,y+28,36,white,'left',650);label(detail,361,y+61,25,muted);});}
+show(37,()=>{box(85,930,1750,32,'#59746f','#122b2a');label('The inference is deductive; the premises require their own justification.',960,946,25,gold,'center',700);});}
+function draw(){mode==='g'?ge():math();$('seek').value=t;$('clock').textContent=t.toFixed(1)+' / '+duration[mode]+' s';}
+function setMode(m){if(recording)return;mode=m;t=0;playing=false;last=0;$('g').setAttribute('aria-pressed',String(m==='g'));$('m').setAttribute('aria-pressed',String(m==='m'));$('seek').max=duration[m];$('play').textContent='Play';draw();}
+function play(){if(t>=duration[mode])t=0;playing=true;last=0;$('play').textContent='Pause';}
+function pause(){playing=false;last=0;$('play').textContent='Play';}
+function tick(now){if(playing){if(last)t=Math.min(duration[mode],t+(now-last)/1000);last=now;draw();if(t>=duration[mode]){pause();if(rec&&rec.state==='recording')rec.stop();}}requestAnimationFrame(tick);}
+$('g').onclick=()=>setMode('g');$('m').onclick=()=>setMode('m');$('play').onclick=()=>playing?pause():play();$('restart').onclick=()=>{t=0;last=0;draw()};$('seek').oninput=e=>{t=Number(e.target.value);last=0;draw()};$('full').onclick=async()=>{try{await c.requestFullscreen()}catch(e){$('status').textContent='Fullscreen unavailable; browser window recording still works.'}};
+function lock(v){recording=v;for(const id of ['g','m','play','restart','seek','export'])$(id).disabled=v;}
+$('export').onclick=()=>{if(!c.captureStream||!window.MediaRecorder){$('status').textContent='WebM export unavailable in this browser; use screen recording.';return;}let stream;try{stream=c.captureStream(30);const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(s=>MediaRecorder.isTypeSupported(s));if(!mime)throw Error('No WebM encoder');rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000});const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onerror=()=>{pause();stream.getTracks().forEach(a=>a.stop());lock(false);$('status').textContent='Export failed; try screen recording.'};rec.onstop=()=>{stream.getTracks().forEach(a=>a.stop());lock(false);if(!chunks.length){$('status').textContent='No video data recorded.';return;}const blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=mode==='g'?'01-g-v-e.webm':'02-fixed-point-mathematics.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);$('status').textContent='Silent WebM exported; add narration in your editor.'};t=0;draw();lock(true);rec.start();play();$('status').textContent='Recording in real time. Keep this tab visible until the clip ends.';}catch(e){if(stream)stream.getTracks().forEach(a=>a.stop());lock(false);$('status').textContent='Export unavailable: '+e.message;}};
+draw();requestAnimationFrame(tick);
+</script></body></html>
